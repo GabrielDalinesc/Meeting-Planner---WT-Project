@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}{{ room.name }} - Meeting Room Booking{% endblock %}
+
+{% block content %}
+<h1 class="page-title"><i class="fas fa-door-open"></i> {{ room.name }}</h1>
+
+<div class="row">
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-info-circle"></i> Room Details
+            </div>
+            <div class="card-body">
+                <h5>Description</h5>
+                <p>{{ room.description }}</p>
+
+                <hr>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-users"></i> Capacity</h6>
+                        <p class="fs-5">{{ room.get_capacity_display }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-map-marker-alt"></i> Location</h6>
+                        <p class="fs-5">{{ room.location|default:"Not specified" }}</p>
+                    </div>
+                </div>
+
+                <hr>
+                <a href="{% url 'create_booking' %}" class="btn btn-primary btn-lg w-100">
+                    <i class="fas fa-calendar-plus"></i> Book This Room
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-calendar-check"></i> Upcoming Bookings
+            </div>
+            <div class="card-body" style="max-height: 600px; overflow-y: auto;">
+                {% if upcoming_bookings %}
+                    {% for booking in upcoming_bookings %}
+                        <div class="booking-item">
+                            <h6 class="mb-1">{{ booking.date|date:"M d, Y" }}</h6>
+                            <p class="small text-muted mb-1">
+                                <i class="fas fa-clock"></i> {{ booking.start_time|time:"H:i" }} - {{ booking.end_time|time:"H:i" }}
+                            </p>
+                            <p class="small mb-0">
+                                <strong>{{ booking.purpose }}</strong><br>
+                                <em>by {{ booking.user.get_full_name|default:booking.user.username }}</em>
+                            </p>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="alert alert-success alert-sm">
+                        <i class="fas fa-check-circle"></i> No upcoming bookings! This room is available.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">
+                <i class="fas fa-file-alt"></i> Room Info
+            </div>
+            <div class="card-body">
+                <p class="small text-muted">
+                    <strong>Created:</strong> {{ room.created_at|date:"M d, Y" }}
+                </p>
+                <p class="small text-muted">
+                    <strong>Last Updated:</strong> {{ room.updated_at|date:"M d, Y" }}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4">
+    <a href="{% url 'room_list' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Back to All Rooms
+    </a>
+</div>
+{% endblock %}
